@@ -1,0 +1,30 @@
+"""portscan.py - a simple TCP connect port scanner
+
+Only scan hosts you own or have explicit permission to scan.
+"""
+
+MIN_PORT = 1
+MAX_PORT = 65535
+
+
+def parse_ports(spec: str) -> list[int]:
+    """Turn a string like '22,80,100-200' into a sorted list of unique
+ports."""
+    ports: set[int] = set()
+    for part in spec.split(','):
+        part = part.strip()
+        if not part:
+            continue
+        if "-" in part:
+            start_text, end_text = part.split("-", 1)
+            start, end = int(start_text), int(end_text)
+            if start > end:
+                raise ValueError(f"range start is bigger than end: {part}")
+            ports.update(range(start, end + 1))
+        else:
+            ports.add(int(part))
+    if not ports:
+        raise ValueError("no ports given")
+    if min(ports) < MIN_PORT or max(ports) > MAX_PORT:
+        raise ValueError(f"ports must be between {MIN_PORT} and {MAX_PORT}")
+    return sorted(ports)
