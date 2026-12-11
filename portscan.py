@@ -3,6 +3,8 @@
 Only scan hosts you own or have explicit permission to scan.
 """
 
+import socket
+
 MIN_PORT = 1
 MAX_PORT = 65535
 
@@ -28,3 +30,11 @@ ports."""
     if min(ports) < MIN_PORT or max(ports) > MAX_PORT:
         raise ValueError(f"ports must be between {MIN_PORT} and {MAX_PORT}")
     return sorted(ports)
+
+
+def scan_port(host: str, port: int, timeout: float) -> bool:
+    try:
+        with socket.create_connection((host, port), timeout=timeout):
+            return True
+    except OSError:
+        return False
