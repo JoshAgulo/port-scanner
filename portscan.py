@@ -4,6 +4,8 @@ Only scan hosts you own or have explicit permission to scan.
 """
 
 import socket
+from concurrent.futures import ThreadPoolExecutor, as_completed
+
 
 MIN_PORT = 1
 MAX_PORT = 65535
@@ -38,3 +40,13 @@ def scan_port(host: str, port: int, timeout: float) -> bool:
             return True
     except OSError:
         return False
+
+
+def scan_host(host: str, ports: list[int], timeout: float, workers: int) -> list[int]:
+    open_ports: list[int] = []
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        futures = {pool.submit(scan_port, host, port, timeout): port for port in ports}
+        for future in as_completed(futures):
+            if future.result():
+                open_ports.append(futures[future])
+    return sorted(open_ports)
